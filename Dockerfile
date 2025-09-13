@@ -1,5 +1,5 @@
-# Stage 1: Builder Stage - Install dependencies including build tools and CUDA toolkit components
-FROM nvidia/cuda:12.1.1-cudnn8-devel-ubuntu22.04 AS builder
+# Stage 1: Builder Stage - Install dependencies including build tools
+FROM ubuntu:22.04 AS builder
 
 # Avoid prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive
@@ -66,8 +66,7 @@ RUN pip install --no-cache-dir "ctranslate2<4.5.0"
 COPY --chown=1001:1001 code/ ./code/
 
 # --- Stage 2: Runtime Stage ---
-# Base image still needs CUDA toolkit for PyTorch/DeepSpeed/etc in the app
-FROM nvidia/cuda:12.1.1-cudnn8-devel-ubuntu22.04
+FROM ubuntu:22.04
 
 # Avoid prompts
 ENV DEBIAN_FRONTEND=noninteractive
@@ -168,14 +167,9 @@ RUN chmod +x /entrypoint.sh
 
 # --- Keep ENV vars ---
 ENV HOME=/home/appuser
-ENV CUDA_HOME=/usr/local/cuda
-ENV PATH="${CUDA_HOME}/bin:${PATH}"
-ENV LD_LIBRARY_PATH="${CUDA_HOME}/lib64:${LD_LIBRARY_PATH}"
 ENV PYTHONUNBUFFERED=1
 ENV MAX_AUDIO_QUEUE_SIZE=50
 ENV LOG_LEVEL=INFO
-ENV NVIDIA_VISIBLE_DEVICES=all
-ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility
 ENV RUNNING_IN_DOCKER=true
 ENV DS_BUILD_OPS=1
 ENV DS_BUILD_CPU_ADAM=0
