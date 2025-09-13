@@ -32,7 +32,7 @@ services:
     image: ollama/ollama:latest
     container_name: realtime-voice-chat-ollama
     # --- No 'build:' section needed here ---
-    # command: ["ollama", "serve"] # Usually the default command/entrypoint
+    # command: ["ollama", "serve"]
     volumes:
       # Persist Ollama models and data
       - ollama_data:/root/.ollama
