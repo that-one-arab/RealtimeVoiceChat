@@ -154,6 +154,7 @@ RUN groupadd --gid 1001 appgroup && \
 # Ensure directories are owned by appuser - This prepares the image layers correctly
 # The entrypoint will handle runtime permissions for volumes/cache
 RUN mkdir -p /home/appuser/.cache && \
+    mkdir -p /app/ssl && \
     chown -R appuser:appgroup /app && \
     chown -R appuser:appgroup /home/appuser && \
     # Also chown the caches potentially populated by root during build
@@ -179,10 +180,10 @@ ENV DS_BUILD_TRANSFORMER=1
 ENV HF_HOME=${HOME}/.cache/huggingface
 ENV TORCH_HOME=${HOME}/.cache/torch
 
-# Expose the port the FastAPI application runs on
-EXPOSE 8000
+# Expose the HTTPS port the FastAPI application runs on
+EXPOSE 443
 
 # Set the entrypoint script - This runs as root
 ENTRYPOINT ["/entrypoint.sh"]
 # Define the default command - This is passed as "$@" to the entrypoint script
-CMD ["python", "-m", "uvicorn", "server:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "server.py"]

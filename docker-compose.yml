@@ -7,7 +7,7 @@ services:
     platform: linux/amd64
     container_name: realtime-voice-chat-app
     ports:
-      - "8000:8000"
+      - "443:443"
     environment:
       # Point to the 'ollama' service
       - OLLAMA_BASE_URL=http://ollama:11434
@@ -22,6 +22,9 @@ services:
        # Mount cache directories
        - huggingface_cache:/home/appuser/.cache/huggingface
        - torch_cache:/home/appuser/.cache/torch
+       # Mount SSL certificates
+       - ./localhost+2.pem:/app/ssl/localhost+2.pem
+       - ./localhost+2-key.pem:/app/ssl/localhost+2-key.pem
     depends_on:
     - ollama
     restart: unless-stopped

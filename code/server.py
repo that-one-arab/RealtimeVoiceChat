@@ -27,7 +27,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.responses import HTMLResponse, Response, FileResponse
 
-USE_SSL = False
+USE_SSL = True
+SSL_CERT_PATH = "/app/ssl/localhost+2.pem"
+SSL_KEY_PATH = "/app/ssl/localhost+2-key.pem"
 TTS_START_ENGINE = "orpheus"
 TTS_START_ENGINE = "kokoro"
 TTS_ORPHEUS_MODEL = "Orpheus_3B-1BaseGGUF/mOrpheus_3B-1Base_Q4_K_M.gguf"
@@ -947,24 +949,22 @@ if __name__ == "__main__":
     else:
         logger.info("🖥️🔒 Attempting to start server with SSL.")
         # Check if cert files exist
-        cert_file = "127.0.0.1+1.pem"
-        key_file = "127.0.0.1+1-key.pem"
-        if not os.path.exists(cert_file) or not os.path.exists(key_file):
-             logger.error(f"🖥️💥 SSL cert file ({cert_file}) or key file ({key_file}) not found.")
+        if not os.path.exists(SSL_CERT_PATH) or not os.path.exists(SSL_KEY_PATH):
+             logger.error(f"🖥️💥 SSL cert file ({SSL_CERT_PATH}) or key file ({SSL_KEY_PATH}) not found.")
              logger.error("🖥️💥 Please generate them using mkcert:")
-             logger.error("🖥️💥   choco install mkcert") # Assuming Windows based on earlier check, adjust if needed
+             logger.error("🖥️💥   brew install mkcert")
              logger.error("🖥️💥   mkcert -install")
-             logger.error("🖥️💥   mkcert 127.0.0.1 YOUR_LOCAL_IP") # Remind user to replace with actual IP if needed
+             logger.error("🖥️💥   mkcert localhost 127.0.0.1 ::1")
              logger.error("🖥️💥 Exiting.")
              sys.exit(1)
 
         # Run the server with SSL
-        logger.info(f"🖥️▶️ Starting server with SSL (cert: {cert_file}, key: {key_file}).")
+        logger.info(f"🖥️▶️ Starting server with SSL (cert: {SSL_CERT_PATH}, key: {SSL_KEY_PATH}).")
         uvicorn.run(
             "server:app",
             host="0.0.0.0",
-            port=8000,
+            port=443,
             log_config=None,
-            ssl_certfile=cert_file,
-            ssl_keyfile=key_file,
+            ssl_certfile=SSL_CERT_PATH,
+            ssl_keyfile=SSL_KEY_PATH,
         )
