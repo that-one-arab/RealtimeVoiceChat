@@ -37,12 +37,9 @@ WORKDIR /app
 # Upgrade pip
 RUN pip install --no-cache-dir --upgrade pip
 
-# Install PyTorch with CUDA 12.1 support
-RUN pip install --no-cache-dir \
-    torch==2.5.1+cu121 \
-    torchaudio==2.5.1+cu121 \
-    torchvision==0.20.1 \
-    --index-url https://download.pytorch.org/whl/cu121
+# Install PyTorch
+RUN pip install torch torchaudio torchvision --index-url https://download.pytorch.org/whl/cpu
+
 
 # Install DeepSpeed
 ENV DS_BUILD_TRANSFORMER=1
