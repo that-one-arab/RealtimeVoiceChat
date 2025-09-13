@@ -19,8 +19,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3-setuptools \
     python3.10-distutils \
     ninja-build \
+    curl \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
+
+# Install Rust toolchain for sudachipy compilation
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+ENV PATH="/root/.cargo/bin:${PATH}"
 
 # Make python3.10 the default python/pip
 RUN update-alternatives --install /usr/bin/python python /usr/bin/python3.10 1 && \
