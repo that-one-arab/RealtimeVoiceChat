@@ -291,11 +291,20 @@ class TranscriptionProcessor:
         """
         def monitor():
             hot = False
+            sentence_end_triggered = False
+            tts_allowed_triggered = False
+            last_silence_start = None
             # Initialize silence_time using the abstracted getter
             self.silence_time = self._get_recorder_param("speech_end_silence_start", 0.0)
 
             while not self.shutdown_performed:
                 speech_end_silence_start = self.silence_time # Use cached value updated by callback
+
+                # Reset flags when a new silence period starts
+                if last_silence_start != speech_end_silence_start:
+                    last_silence_start = speech_end_silence_start
+                    sentence_end_triggered = False
+                    tts_allowed_triggered = False
 
                 if self.recorder and speech_end_silence_start is not None and speech_end_silence_start != 0:
                     silence_waiting_time = self._get_recorder_param("post_speech_silence_duration", 0.0)
@@ -327,7 +336,8 @@ class TranscriptionProcessor:
                     # --- Trigger Actions Based on Timing ---
 
                     # 1. Force potential sentence end detection if time has passed
-                    if time_since_silence > potential_sentence_end_time:
+                    if time_since_silence > potential_sentence_end_time and not sentence_end_triggered:
+                        sentence_end_triggered = True
                         # Check if realtime_text exists before logging/detecting
                         current_text = self.realtime_text if self.realtime_text else ""
                         logger.info(f"👂🔚 {Colors.YELLOW}Potential sentence end detected (timed out){Colors.RESET}: {current_text}")
@@ -336,7 +346,8 @@ class TranscriptionProcessor:
 
                     # 2. Allow TTS synthesis shortly before the final silence duration elapses
                     tts_allowance_time = silence_waiting_time - self._TTS_ALLOWANCE_OFFSET_S
-                    if time_since_silence > tts_allowance_time:
+                    if time_since_silence > tts_allowance_time and not tts_allowed_triggered:
+                        tts_allowed_triggered = True
                         if self.on_tts_allowed_to_synthesize: # Check if callback exists
                             self.on_tts_allowed_to_synthesize()
 
