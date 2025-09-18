@@ -2,7 +2,7 @@
 realtimestt==0.3.104
 realtimetts[kokoro,coqui,orpheus]==0.5.5
 
-# wake word detection
+# wake word detection (Needed for Linux/Macos)
 openwakeword
 
 # webserver dependencies
