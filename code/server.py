@@ -617,8 +617,12 @@ class TranscriptionCallbacks:
         self.final_transcription = "" # Clear final transcription as this is partial
         self.partial_transcription = txt
         self.message_queue.put_nowait({"type": "partial_user_request", "content": txt})
-        self.abort_text = txt # Update text used for abort check
-        self.abort_request_event.set() # Signal the abort worker
+
+        # Only trigger abort check if we don't have an active generation or if user finished their turn
+        # This prevents aborting generations due to minor punctuation differences in partial vs final transcripts
+        if not self.app.state.SpeechPipelineManager.running_generation or self.user_finished_turn:
+            self.abort_text = txt # Update text used for abort check
+            self.abort_request_event.set() # Signal the abort worker
 
     def safe_abort_running_syntheses(self, reason: str):
         """Placeholder for safely aborting syntheses (currently does nothing)."""
